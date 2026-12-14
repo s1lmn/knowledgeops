@@ -8,7 +8,7 @@ if role not in ('guest','staff','operator'):raise ValueError('MCP role is guest,
 @svc.tool()
 def search_knowledge(question:str)->dict:
     a=core.answer(question,role)
-    return {k:a[k] for k in ('answer','citations','retrieval_status')}
+    return {k:a[k] for k in ('answer','citations','retrieval_status','human_review_required')}
 
 @svc.tool()
 def get_order_status(order_id:str)->dict:

@@ -2,7 +2,7 @@ services:
   knowledge:
     build: .
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8189:8000"
     environment:
       KNOWLEDGE_OPERATOR_TOKEN: ${KNOWLEDGE_OPERATOR_TOKEN:-}
       KNOWLEDGE_STAFF_TOKEN: ${KNOWLEDGE_STAFF_TOKEN:-}

@@ -1,7 +1,7 @@
 import csv, hmac, io, json, os, re, secrets, time, uuid, zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
@@ -138,9 +138,9 @@ def chat(data:Chat,req:Request):
 def citation(id:int,req:Request):return core.citation(id,who(req))
 
 @app.get('/tickets')
-def tickets(req:Request):
+def tickets(req:Request,offset:int=Query(0,ge=0),limit:int=Query(100,ge=1,le=100)):
     if who(req) not in ('operator','lead','admin'):raise PermissionError
-    with core.db() as c:return [dict(t) for t in c.execute('SELECT * FROM tickets ORDER BY id LIMIT 100')]
+    with core.db() as c:return [dict(t) for t in c.execute('SELECT * FROM tickets ORDER BY id LIMIT ? OFFSET ?',(limit,offset))]
 
 @app.post('/tickets/import')
 async def import_tickets(req:Request,file:UploadFile=File(...)):
@@ -157,10 +157,14 @@ async def import_tickets(req:Request,file:UploadFile=File(...)):
         if not 1<=len(subject)<=110 or not 1<=len(body)<=900 or len(rows)>=150:raise ValueError('Invalid title or body, maximum 150 tickets')
         q=core.classify(subject,body)
         rows.append((subject,body,q['priority'],'open',1))
+    if not rows:raise ValueError("CSV does not contain any tickets")
     with core.db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        offset=c.execute('SELECT COUNT(*) FROM tickets').fetchone()[0]
         c.executemany('INSERT INTO tickets(subject,body,priority,status,version) VALUES (?,?,?,?,?)',rows)
+        first=c.execute('SELECT id FROM tickets ORDER BY id LIMIT 1 OFFSET ?', (offset,)).fetchone()[0]
         core.audit(c,role,'import_tickets',len(rows))
-    return {'imported':len(rows)}
+    return {'imported':len(rows),"first_id":first,"offset":offset}
 
 @app.get('/tickets/{id}')
 def ticket(id:int,req:Request):return core.ticket(id,who(req))

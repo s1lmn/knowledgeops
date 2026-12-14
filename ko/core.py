@@ -21,6 +21,10 @@ def init():
         CREATE VIRTUAL TABLE IF NOT EXISTS keywords USING fts5(body,title,tokenize='unicode61');
         CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY,subject TEXT,body TEXT,priority TEXT,status TEXT,version INTEGER,feedback TEXT);
         CREATE TABLE IF NOT EXISTS proposals(id TEXT PRIMARY KEY,ticket INTEGER,version INTEGER,feedback TEXT,status TEXT);
+        CREATE TABLE IF NOT EXISTS proposal_sources(
+            proposal TEXT PRIMARY KEY REFERENCES proposals(id),
+            chunk INTEGER REFERENCES chunks(id), slug TEXT, version INTEGER
+        );
         CREATE TABLE IF NOT EXISTS audits(id INTEGER PRIMARY KEY,when_at INTEGER DEFAULT (unixepoch()),role TEXT,action TEXT,object TEXT);
         CREATE TABLE IF NOT EXISTS evals(id TEXT PRIMARY KEY,result TEXT);
         CREATE INDEX IF NOT EXISTS ix_chunks_doc ON chunks(slug,version);
@@ -103,12 +107,39 @@ def retrieve(question,role,limit=5):
         if not any(i['slug']==row['slug'] for i in unique):unique.append(row|{'score':round(score,3)})
     return unique[:min(5,limit)]
 
+# Conservative, domain-specific checks on the top excerpt, not a semantic verifier.
+# Each axis describes mutually incompatible conditions in these support policies.
+QUALIFIERS = (
+    (r"\bминимальн|\bне меньше\b|\bне менее\b", r"\bмаксимальн|\bне больше\b|\bне более\b"),
+    (r"\bиспользован", r"\bнеиспользован"),
+    (r"\bнов(?:ый|ого|ом|ое|ую|ая)\b", r"\bстар(?:ый|ого|ом|ое|ую|ая)\b|\bповторн"),
+    (r"\bдокумент", r"\bфотограф|\bснимк|\bизображен", r"\bписьм|\bпочт", r"\bтикет"),
+)
+
+
+def qualifier_conflict(question, hit):
+    """Fail closed on mismatched plan/incident codes and known qualifier axes."""
+    text = (hit["title"] + " " + hit["body"]).casefold()
+    question = question.casefold()
+    if re.search("[а-яё]",question):
+        # Latin product/plan identifiers in the Russian help centre must be explicit.
+        identifiers = r"\b[a-z][a-z0-9_-]+\b"
+        if set(re.findall(identifiers, question)) - set(re.findall(identifiers, text)):
+            return True
+    for axis in QUALIFIERS:
+        asked = {i for i, pattern in enumerate(axis) if re.search(pattern, question)}
+        stated = {i for i, pattern in enumerate(axis) if re.search(pattern, text)}
+        if asked and stated and not asked.issubset(stated):
+            return True
+    return False
+
+
 def answer(question,role,use_model=False):
     start=time.monotonic();cit=retrieve(question,role)
-    low=not cit or cit[0]['score']<.86
+    low=not cit or cit[0]['score']<.86 or qualifier_conflict(question,cit[0])
     result={'answer':'В доступных документах нет достаточного подтверждения. Уточните тариф, услугу или период.' if low else cit[0]['body'],
             'citations':[] if low else cit,'retrieval_status':'refused' if low else 'grounded',
-            'model_profile':'Поиск без LLM','draft':None}
+            'model_profile':'Поиск без LLM','draft':None,'human_review_required':True}
     if use_model and not low:
         from .local_llm import synthesize
         draft=synthesize(question,cit[0]['body'])
@@ -141,15 +172,36 @@ def ticket(id,role):
     return dict(r)
 
 def draft_ticket(id,role,feedback=None):
-    t=ticket(id,role);a=answer(t['body'],role)
+    t=ticket(id,role)
+    # Ticket responses are shared with operators, even if a lead prepares them.
+    a=answer(t["body"], "operator")
+    primary = a["citations"][0] if a["citations"] else {}
     text=feedback or a['answer']
     if len(text)>820 or not text.strip():raise ValueError('Draft must be 1–820 chars')
     key=uuid.uuid4().hex
     with db() as c:
         c.execute('INSERT INTO proposals VALUES (?,?,?,?,?)',(key,id,t['version'],text,'pending'))
+        c.execute(
+            "INSERT INTO proposal_sources(proposal,chunk,slug,version) VALUES (?,?,?,?)",
+            (key,primary.get("id"),primary.get("slug"),primary.get("version")),
+        )
         audit(c,role,'propose',key)
     label=classify(t['subject'],t['body'])
     return {'id':key,'ticket':id,'version':t['version'],'before':t['feedback'],'after':text,'status':'pending','citations':a['citations'],**label}
+
+def current_source(c, proposal):
+    """Check inside the ticket write transaction. Old unbound proposals fail closed."""
+    row=c.execute("""
+        SELECT s.chunk, ch.id AS active
+        FROM proposal_sources s
+        LEFT JOIN docs d ON d.slug=s.slug AND NOT d.deleted
+            AND d.active_version=s.version AND d.access<=?
+        LEFT JOIN chunks ch ON ch.slug=d.slug AND ch.version=d.active_version AND ch.id=s.chunk
+        WHERE s.proposal=?
+    """,(ROLES["operator"],proposal)).fetchone()
+    # Null chunk is explicitly recorded for a refusal or a manual note without a citation.
+    return row is not None and (row["chunk"] is None or row["active"] is not None)
+
 
 def decision(id,role,approve):
     if role not in ('operator','lead','admin'):raise PermissionError
@@ -157,13 +209,17 @@ def decision(id,role,approve):
         c.execute('BEGIN IMMEDIATE')
         p=c.execute('SELECT * FROM proposals WHERE id=?',(id,)).fetchone()
         if not p:raise KeyError(id)
-        if p['status']!='pending':return dict(p)
+        # The decision receipt omits the body; an old citation may be restricted now.
+        receipt = {field:p[field] for field in ("id","ticket","version","status")}
+        if p['status']!='pending':return receipt
         state='rejected'
-        if approve:
+        if approve and not current_source(c,id):
+            state='stale_source'
+        elif approve:
             n=c.execute('UPDATE tickets SET feedback=?,version=version+1 WHERE id=? AND version=?',(p['feedback'],p['ticket'],p['version'])).rowcount
             state='approved' if n else 'stale'
         c.execute('UPDATE proposals SET status=? WHERE id=?',(state,id));audit(c,role,state,id)
-    return dict(p)|{'status':state}
+    return receipt|{'status':state}
 
 
 def classify(subject,body):

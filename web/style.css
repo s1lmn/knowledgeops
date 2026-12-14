@@ -26,3 +26,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(max-width:610px){#chat{grid-template-columns:1fr}nav{gap:.65rem}main{width:calc(100% - 20px)}section{padding:.75rem}.wordmark span{margin-left:.55rem}}
 
 .wordmark strong{color:#5f2f50}.workspace-title span{color:#7a4b61}#chat button:hover,#session button:hover{background:#592544}
+
+#ticket,.list article{overflow-wrap:anywhere}
+.pending{border-left:3px solid #864774;padding:.15rem .85rem .75rem;margin:.75rem 0;background:#f9f2f6}
+.pending details{margin:.65rem 0;color:#58334f}
+.pending summary{cursor:pointer}
+.saved,.blocked{padding:.65rem;background:#edf5ee;color:#264335}
+.blocked{background:#fff1df;color:#71420c;border-left:3px solid #ba7016}

@@ -1,19 +1,29 @@
-# KnowledgeOps
+# KnowledgeOps · проверка ответов поддержки
 
-Ассистент поддержки с проверяемыми цитатами. Задайте вопрос по вымышленному Northline Cloud, откройте фрагмент источника, переключите тестовую роль, затем согласуйте черновик ответа в локальном тикете. Без отправки сообщений и без платных API.
+**Оператор подготовил ответ: «На возврат есть семь дней». Пока он сверял заявку, в справке сократили срок до трёх дней.** KnowledgeOps блокирует согласование устаревшего черновика. Новый ответ можно проверить по конкретной версии документа. Отправки клиенту нет.
 
-![Поиск с источником](docs/01-answer.png)
+[Смена правила пошагово](DEMO.md) · [Новый ответ в тикете](docs/07-revised.png) · [Поиск с цитатой](docs/01-answer.png) · [Тесты в GitHub Actions](https://github.com/s1lmn/knowledgeops/actions/workflows/ci.yml)
+
+![Черновик отклонён из-за изменения источника, предыдущее решение осталось в тикете](docs/06-stale-source.png)
+
+**Что проверено.** При сохранении SQLite проверяет версию тикета и актуальность основной цитаты в одной транзакции. Если два сотрудника одновременно согласуют разные черновики одного тикета, сохранится только первый. После импорта CSV новый тикет открывается сразу, даже если в базе уже сто обращений. [Код согласования](ko/core.py) · [Проверка конкурирующих решений](tests/test_knowledge.py)
+
+**Поиск и его границы.** На тестовых данных первый источник и нужный фрагмент совпали в 26 из 28 вопросов. На отдельной проверке похожих, но неподтверждённых условий поиск отказался отвечать только в 5 из 12 случаев. В остальных семи он вернул близкую цитату, поэтому перед использованием её проверяет сотрудник. [Разбор](docs/QA.md) · [Все контрольные примеры](docs/near-misses.json)
+
+**Для похожей задачи** можно взять импорт инструкций, поиск с доступом по ролям, историю, работу с очередью тикетов и локальный MCP. Перед интеграцией с реальным helpdesk нужны матрица прав, правила эскалации и обезличенный набор вопросов с ожидаемыми ответами. Ниже демонстрация одной вымышленной службы поддержки, без внешнего API.
+
+> Только локальный стенд с синтетическими данными. Роли в демо можно свободно менять. Не публикуйте сервер и не загружайте данные клиентов. [Ограничения](LIMITATIONS.md) · [Безопасность](SECURITY.md)
 
 ## Запуск
 ```sh
 docker compose up --build
 ```
-Откройте [127.0.0.1:8000](http://127.0.0.1:8000/) или используйте Python 3.12:
+Откройте [127.0.0.1:8189](http://127.0.0.1:8189/) или используйте Python 3.12:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn ko.api:app --host 127.0.0.1 --port 8000
+python -m uvicorn ko.api:app --host 127.0.0.1 --port 8189
 ```
 
 1. В режиме «Гость» спросите, сколько действует пробный доступ. Откройте цитату.
@@ -24,4 +34,5 @@ python -m uvicorn ko.api:app --host 127.0.0.1 --port 8000
 [Подтверждённая приёмка](docs/QA.md) · [Модель и MCP](RUNBOOK.md) · [Границы](LIMITATIONS.md) · [Демо](DEMO.md)
 
 ## English
-A local reference implementation of access-aware retrieval, grounded support drafts, manual approval and stdio MCP. Defaults to extractive retrieval without an LLM. The optional CPU model produces a separately marked draft; the cited excerpt stays authoritative.
+
+A local support review desk for a fictional company. Prepare a reply against policy v1, change the rule, and watch approval stop before the ticket is updated. Concurrent approvals commit once. Search uses SQLite FTS5 and feature hashing; the CPU model is optional. This is **not** an autonomous support bot: 7 of 12 hard negative controls still returned a related but unsupported passage. [Evidence, including failures](docs/near-misses.json). Local demo roles are not production authentication.
