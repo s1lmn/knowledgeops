@@ -12,13 +12,14 @@ const output=(name,value)=>{const p=$(name);p.replaceChildren();el("pre",typeof 
 let currentRole="guest";
 async function init(){
  const s=await req("/session");currentRole=s.role;$("role").value=s.role;$("token").hidden=s.synthetic_demo;
- $("upload").hidden=!["lead","admin"].includes(s.role);status("Доступ: "+s.role+(s.synthetic_demo?" · учебная область":""));
+ $("upload").hidden=!["lead","admin"].includes(s.role);$("importTickets").hidden=!["operator","lead","admin"].includes(s.role);status("Доступ: "+s.role+(s.synthetic_demo?" · учебная область":""));
  await refreshDocs();
 }
 async function refreshDocs(){
  const d=await req("/documents"),p=$("documents");p.replaceChildren();
  if(!d.length)el("p","Документов пока нет.",p);
  for(const x of d){const a=el("article",x.title+" · v"+x.active_version+" · "+["публичный","внутренний","закрытый"][x.access],p);
+ btn("Версии",a,async()=>output("citation",await req("/documents/"+x.slug+"/versions")));
  if(["lead","admin"].includes(currentRole)){btn("Переиндексировать",a,async()=>{await req("/documents/"+x.slug+"/reindex","POST");status("Версия переиндексирована.");await refreshDocs();});btn("Архивировать",a,async()=>{if(confirm("Удалить из активной базы?")){await req("/documents/"+x.slug,"DELETE");status("Источник убран из поиска.");await refreshDocs();}});}
  }
 }
@@ -32,6 +33,7 @@ onForm("chat",async f=>{
  if(a.draft){el("strong","Черновик модели, сверьте с цитатой",p);el("p",a.draft.draft,p);}
  a.citations.forEach(c=>btn(c.title+" · "+c.locator+" · v"+c.version,p,async()=>{const s=await req("/citations/"+c.id);output("citation",s.title+"\n"+s.body);}));
 });
+onForm("importTickets",async f=>{const r=await req("/tickets/import","POST",f,true);status("Импортировано тикетов: "+r.imported);await $("loadTickets").onclick();});
 $("loadTickets").onclick=async()=>{try{
  const p=$("tickets"), tickets=await req("/tickets");p.replaceChildren();
  tickets.slice(0,16).forEach(t=>btn("#"+t.id,p,()=>showTicket(t.id)));
@@ -42,7 +44,7 @@ async function showTicket(id){
  if(t.feedback)el("p","Согласованный ответ: "+t.feedback,p);
  btn("Подготовить черновик",p,async()=>{
  const d=await req("/tickets/"+id+"/draft","POST",{}),draft=el("div","",p);
- el("p","Категория: "+d.category+" · Изменение на согласование",draft);
+ el("p","Категория: "+d.category+" / "+d.priority+" · Изменение на согласование · "+d.reason,draft);
  el("p","Было: "+(d.before||"нет"),draft);el("p","Будет: "+d.after,draft);
  btn("Подтвердить",draft,async()=>{const x=await req("/actions/"+d.id+"/approve","POST",{approve:true});status(x.status==="approved"?"Изменение сохранено.":"Черновик устарел или уже обработан.");await showTicket(id);});
  btn("Отклонить",draft,async()=>{await req("/actions/"+d.id+"/approve","POST",{approve:false});draft.remove();status("Черновик отклонён.");});

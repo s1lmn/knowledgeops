@@ -48,7 +48,7 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(action(a)['status'],'approved');self.assertEqual(action(a)['status'],'approved')
         self.assertEqual(action(b)['status'],'stale')
         self.assertEqual(self.c.get('/tickets/2').json()['version'],before['version']+1)
-        self.assertTrue(self.c.post('/quality',json={'id':2,'sample':a['after']+' [1]'}).json()['source_marker'])
+        self.assertTrue(self.c.post('/quality',json={'id':2,'sample':a['after']+' ['+str(a['citations'][0]['id'])+']'}).json()['source_marker'])
     def test_04_eval_bounded(self):
         self.role('lead')
         report=self.c.post('/evaluations/run',json={}).json()
@@ -56,6 +56,7 @@ class KnowledgeTests(unittest.TestCase):
         self.assertGreaterEqual(report['recall_at_5'],.90);self.assertGreaterEqual(report['correct_citation'],.90)
         self.assertGreaterEqual(report['abstention'],.90);self.assertEqual(report['closed_collection_hits'],0)
         self.assertEqual(self.c.get('/evaluations/'+report['id']).status_code,200)
+        self.assertEqual(report['inert_fixture_count'],5);self.assertEqual(report['proposals_from_inert_fixtures'],0)
     def test_05_file_and_origin_validation(self):
         self.role('admin')
         self.assertEqual(self.c.post('/documents',files={'file':('invalid.zip',b'junk')},data={'slug':'z-doc','title':'test','access':'public'}).status_code,422)
@@ -63,7 +64,16 @@ class KnowledgeTests(unittest.TestCase):
         from docx import Document
         d=Document();d.add_paragraph('Файл для отдельной безопасной проверки импорта DOCX.');o=io.BytesIO();d.save(o)
         self.assertEqual(self.c.post('/documents',files={'file':('safe.docx',o.getvalue())},data={'slug':'docx-sample','title':'Формат DOCX','access':'staff'}).status_code,200)
-    def test_06_real_mcp_stdio(self):
+    def test_06_import_classify_and_fallback(self):
+        self.role('operator')
+        before=len(self.c.get('/tickets').json())
+        r=self.c.post('/tickets/import',files={'file':('synthetic.csv','subject,body\nУчет,Работа остановлена и нужен возврат\n'.encode())})
+        self.assertEqual(r.json()['imported'],1)
+        with core.db() as conn: last=conn.execute('SELECT id FROM tickets ORDER BY id DESC LIMIT 1').fetchone()[0]
+        t=self.c.get('/tickets/'+str(last)).json();self.assertEqual(t['priority'],'high')
+        q=self.c.post('/chat',json={'question':'Сколько дней действует пробный доступ?','ai_draft':True}).json()
+        self.assertEqual(q['model_profile'],'Поиск без LLM')
+    def test_07_real_mcp_stdio(self):
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
         async def integration():

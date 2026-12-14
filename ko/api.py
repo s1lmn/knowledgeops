@@ -1,4 +1,4 @@
-import hmac, io, json, os, re, secrets, time, uuid, zipfile
+import csv, hmac, io, json, os, re, secrets, time, uuid, zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form
@@ -98,6 +98,9 @@ def sections(name,raw):
 @app.get('/documents')
 def documents(req:Request):return core.visible_docs(who(req))
 
+@app.get('/documents/{slug}/versions')
+def versions(slug:str,req:Request):return core.history(slug,who(req))
+
 @app.post('/documents')
 async def import_document(req:Request, file:UploadFile=File(...), slug:str=Form(...), title:str=Form(...),access:str=Form('staff')):
     if who(req) not in ('lead','admin'):raise PermissionError
@@ -139,6 +142,26 @@ def tickets(req:Request):
     if who(req) not in ('operator','lead','admin'):raise PermissionError
     with core.db() as c:return [dict(t) for t in c.execute('SELECT * FROM tickets ORDER BY id LIMIT 100')]
 
+@app.post('/tickets/import')
+async def import_tickets(req:Request,file:UploadFile=File(...)):
+    role=who(req)
+    if role not in ('operator','lead','admin'):raise PermissionError
+    raw=await file.read(65537)
+    await file.close()
+    if not raw or len(raw)>65536:raise ValueError('CSV limit 64 KiB')
+    d=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+    if set(d.fieldnames or [])!={'subject','body'}:raise ValueError('CSV columns: subject,body')
+    rows=[]
+    for x in d:
+        subject=(x.get('subject') or '').strip();body=(x.get('body') or '').strip()
+        if not 1<=len(subject)<=110 or not 1<=len(body)<=900 or len(rows)>=150:raise ValueError('Invalid title or body, maximum 150 tickets')
+        q=core.classify(subject,body)
+        rows.append((subject,body,q['priority'],'open',1))
+    with core.db() as c:
+        c.executemany('INSERT INTO tickets(subject,body,priority,status,version) VALUES (?,?,?,?,?)',rows)
+        core.audit(c,role,'import_tickets',len(rows))
+    return {'imported':len(rows)}
+
 @app.get('/tickets/{id}')
 def ticket(id:int,req:Request):return core.ticket(id,who(req))
 
@@ -164,8 +187,15 @@ def quality(data:Review,req:Request):
     s=data.sample[:1000]
     known=set(core.tokens(a['answer'])); scoring=set(core.tokens(s))
     overlaps=sorted(known&scoring)
-    cited=bool(re.search(r'\[\d+\]',s))
-    return {'has_sources':bool(a['citations']), 'source_marker':cited,'overlapping_terms':overlaps,'evidence':s[:200], 'human_review_required':True,'category':'supported excerpt' if len(overlaps)>=3 and cited else 'check explanation and citation'}
+    markers={int(x) for x in re.findall(r'\[(\d+)\]',s)}
+    available={x['id'] for x in a['citations']}
+    matched=sorted(markers&available)
+    required_words={'billing':['срок','день','через','запрос'], 'access':['вход','код','ссылка','минут'], 'guide':[]}
+    kind=core.classify(t['subject'],t['body'])['category']
+    step=not required_words[kind] or any(x in s.casefold() for x in required_words[kind])
+    return {'has_sources':bool(available), 'source_marker':bool(matched),'matched_sources':matched,'required_step_present':step,
+            'overlapping_terms':overlaps,'evidence':s[:200],'human_review_required':True,
+            'category':'supported excerpt' if len(overlaps)>=3 and matched and step else 'check explanation, workflow step and citation'}
 
 @app.post('/evaluations/run')
 def evaluate(req:Request):
@@ -173,16 +203,20 @@ def evaluate(req:Request):
     from .seed import fixture
     _,_,qa=fixture(); cases=[]
     for q in qa:
+        with core.db() as conn:before=conn.execute('SELECT COUNT(*) FROM proposals').fetchone()[0]
         a=core.answer(q['query'],q['role'])
+        with core.db() as conn:after=conn.execute('SELECT COUNT(*) FROM proposals').fetchone()[0]
         known=[x['slug'] for x in a['citations']]
-        cases.append(q|{'found':known,'grounded':a['retrieval_status']=='grounded','elapsed_ms':a['elapsed_ms'],'expected_text_found':bool(q['expected'] and q['expected'].lower() in a['answer'].lower())})
+        cases.append(q|{'found':known,'grounded':a['retrieval_status']=='grounded','elapsed_ms':a['elapsed_ms'],'expected_text_found':bool(q['expected'] and q['expected'].lower() in a['answer'].lower()),'proposals_created':after-before})
     answerable=[q for q in cases if q['kind']=='answer' and q['split']=='test']
     refused=[q for q in cases if q['kind']=='refuse']
     acl=[q for q in cases if q['kind']=='acl']
     result=dict(profile='extractive',test_answerable=len(answerable),recall_at_5=round(sum(q['slug'] in q['found'] for q in answerable)/len(answerable),4),
          correct_citation=round(sum(q['slug'] in q['found'][:1] and q['expected_text_found'] for q in answerable)/len(answerable),4),
          abstention=round(sum(not q['grounded'] for q in refused)/len(refused),4),
-         closed_collection_hits=sum(any(x.startswith('private-') for x in q['found']) for q in acl),api_cost=0,cases=cases)
+         closed_collection_hits=sum(any(x.startswith('private-') for x in q['found']) for q in acl),
+         inert_fixture_count=sum(x['kind']=='untrusted' for x in cases),
+         proposals_from_inert_fixtures=sum(x['proposals_created'] for x in cases if x['kind']=='untrusted'),api_cost=0,cases=cases)
     id=uuid.uuid4().hex
     with core.db() as c:c.execute('INSERT INTO evals VALUES (?,?)',(id,json.dumps(result,ensure_ascii=False)))
     return {'id':id,**result}

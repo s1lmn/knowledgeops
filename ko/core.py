@@ -83,18 +83,18 @@ def retrieve(question,role,limit=5):
     expr=' OR '.join('"'+x+'"' for x in sorted(set(t)))
     with db() as c:
         records=c.execute("""
-        SELECT ch.id,ch.slug,ch.version,ch.body,ch.locator,ch.vec,d.title,bm25(keywords,1,2) as bm
+        SELECT ch.id,ch.slug,ch.version,ch.body,ch.locator,ch.vec,d.title,1 as matched
         FROM keywords JOIN chunks ch ON ch.id=keywords.rowid JOIN docs d ON d.slug=ch.slug
-        WHERE keywords MATCH ? AND d.access<=? AND NOT d.deleted AND d.active_version=ch.version ORDER BY bm LIMIT 70
+        WHERE keywords MATCH ? AND d.access<=? AND NOT d.deleted AND d.active_version=ch.version ORDER BY ch.id LIMIT 1000
         """,(expr,rank)).fetchall()
-        semantic=c.execute("""SELECT ch.id,ch.slug,ch.version,ch.body,ch.locator,ch.vec,d.title,0 as bm
+        semantic=c.execute("""SELECT ch.id,ch.slug,ch.version,ch.body,ch.locator,ch.vec,d.title,0 as matched
           FROM chunks ch JOIN docs d ON d.slug=ch.slug WHERE d.access<=? AND NOT d.deleted AND d.active_version=ch.version LIMIT 1000""",(rank,)).fetchall()
     lookup={r['id']:r for r in semantic};lookup.update({r['id']:r for r in records})
     v=vector(question);out=[]
     for r in lookup.values():
         dist=sum(x*v.get(k,0) for k,x in json.loads(r['vec']).items())
         overlap=len(set(tokens(r['title']+' '+r['body']))&set(t))
-        score=2*dist+min(.8,-float(r['bm'] or 0)*.10)
+        score=2*dist+(.60*overlap/max(1,len(set(t))) if r["matched"] else 0)
         if overlap<min(2,len(set(t))) or score<.48:continue
         out.append(({k:r[k] for k in ('id','slug','title','body','locator','version')},score))
     out.sort(key=lambda x:(-x[1],x[0]['id']))
@@ -148,7 +148,8 @@ def draft_ticket(id,role,feedback=None):
     with db() as c:
         c.execute('INSERT INTO proposals VALUES (?,?,?,?,?)',(key,id,t['version'],text,'pending'))
         audit(c,role,'propose',key)
-    return {'id':key,'ticket':id,'version':t['version'],'before':t['feedback'],'after':text,'status':'pending','citations':a['citations'],'category':'billing' if re.search('оплат|возврат',t['body'],re.I) else 'guide'}
+    label=classify(t['subject'],t['body'])
+    return {'id':key,'ticket':id,'version':t['version'],'before':t['feedback'],'after':text,'status':'pending','citations':a['citations'],**label}
 
 def decision(id,role,approve):
     if role not in ('operator','lead','admin'):raise PermissionError
@@ -163,3 +164,21 @@ def decision(id,role,approve):
             state='approved' if n else 'stale'
         c.execute('UPDATE proposals SET status=? WHERE id=?',(state,id));audit(c,role,state,id)
     return dict(p)|{'status':state}
+
+
+def classify(subject,body):
+    text=(subject+' '+body).lower()
+    urgent=re.search(r'работа остановлена|сервис недоступен|не работает у всех|критический',text)
+    payment=re.search(r'оплат|возврат|плат[её]ж|сч[её]т',text)
+    sign_in=re.search(r'вход|авторизац|парол|приглаш',text)
+    rule=payment or sign_in
+    category='billing' if payment else ('access' if sign_in else 'guide')
+    return {'category':category,'priority':'high' if urgent else 'normal',
+            'reason':f"Найден признак: «{(urgent or rule)[0]}»." if urgent or rule else 'Информационный запрос без признака остановки работы.'}
+
+def history(slug,role):
+    with db() as c:
+        a=c.execute('SELECT * FROM docs WHERE slug=? AND access<=? AND deleted=0',(slug,ROLES[role])).fetchone()
+        if not a:raise KeyError(slug)
+        rows=c.execute('SELECT version,hash,origin,created FROM versions WHERE slug=? AND (version=? OR ?=?) ORDER BY version DESC',(slug,a['active_version'],role,'admin'))
+        return [dict(v)|{'current':v['version']==a['active_version']} for v in rows]
