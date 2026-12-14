@@ -1,0 +1,26 @@
+name: KnowledgeOps verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m compileall -q ko tests && python -m unittest discover -v && node --check web/app.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - name: Chromium user flow
+        run: |
+          export KNOWLEDGE_DB="$(mktemp)"
+          python -m uvicorn ko.api:app --host 127.0.0.1 --port 8189 &
+          trap 'kill $!' EXIT
+          for i in {1..30}; do curl -fs http://127.0.0.1:8189/ >/dev/null && break; sleep .3; done
+          node scripts/browser-smoke.mjs
+      - run: docker build -t knowledgeops-ci .

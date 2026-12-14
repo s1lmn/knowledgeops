@@ -1,0 +1,98 @@
+[
+  {
+    "question": "Сколько дней действует пробный доступ?",
+    "answer": "Пробный период для нового пространства длится 14 календарных дней.",
+    "citations": [
+      {
+        "id": 1,
+        "slug": "trial",
+        "title": "Пробный доступ",
+        "body": "Пробный период для нового пространства длится 14 календарных дней.",
+        "locator": "§1",
+        "version": 1,
+        "score": 1.955
+      },
+      {
+        "id": 11,
+        "slug": "archive",
+        "title": "Архив проектов",
+        "body": "Архивный проект доступен для просмотра 90 дней после архивирования.",
+        "locator": "§1",
+        "version": 1,
+        "score": 1.049
+      }
+    ],
+    "retrieval_status": "grounded",
+    "model_profile": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU (черновик)",
+    "draft": {
+      "draft": "14 дней.",
+      "elapsed_ms": 4634,
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU"
+    },
+    "elapsed_ms": 4638.52
+  },
+  {
+    "question": "Какой размер вложения к тикету?",
+    "answer": "Одно вложение к тикету не может быть больше 15 МБ.",
+    "citations": [
+      {
+        "id": 21,
+        "slug": "ticket-attach",
+        "title": "Вложения тикетов",
+        "body": "Одно вложение к тикету не может быть больше 15 МБ.",
+        "locator": "§1",
+        "version": 1,
+        "score": 2.034
+      }
+    ],
+    "retrieval_status": "grounded",
+    "model_profile": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU (черновик)",
+    "draft": {
+      "draft": "Максимальный размер файла для тиката составляет 15 Мб.",
+      "elapsed_ms": 4231,
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU"
+    },
+    "elapsed_ms": 4233.25
+  },
+  {
+    "question": "Какой формат кодов поддерживает двухфакторный вход?",
+    "answer": "Двухфакторный вход поддерживает TOTP коды из приложения-аутентификатора.",
+    "citations": [
+      {
+        "id": 7,
+        "slug": "2fa",
+        "title": "Двухфакторный вход",
+        "body": "Двухфакторный вход поддерживает TOTP коды из приложения-аутентификатора.",
+        "locator": "§1",
+        "version": 1,
+        "score": 2.04
+      }
+    ],
+    "retrieval_status": "grounded",
+    "model_profile": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU (черновик)",
+    "draft": {
+      "draft": "TOTP коды.",
+      "elapsed_ms": 4128,
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M / CPU"
+    },
+    "elapsed_ms": 4129.79
+  },
+  {
+    "question": "Какая температура на поверхности Венеры?",
+    "answer": "В доступных документах нет достаточного подтверждения. Уточните тариф, услугу или период.",
+    "citations": [],
+    "retrieval_status": "refused",
+    "model_profile": "Поиск без LLM",
+    "draft": null,
+    "elapsed_ms": 1.71
+  },
+  {
+    "question": "Какой контрольный код QUARTZ-01?",
+    "answer": "В доступных документах нет достаточного подтверждения. Уточните тариф, услугу или период.",
+    "citations": [],
+    "retrieval_status": "refused",
+    "model_profile": "Поиск без LLM",
+    "draft": null,
+    "elapsed_ms": 1.69
+  }
+]

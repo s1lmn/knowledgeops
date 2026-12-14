@@ -1,0 +1,17 @@
+services:
+  knowledge:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      KNOWLEDGE_OPERATOR_TOKEN: ${KNOWLEDGE_OPERATOR_TOKEN:-}
+      KNOWLEDGE_STAFF_TOKEN: ${KNOWLEDGE_STAFF_TOKEN:-}
+      KNOWLEDGE_LEAD_TOKEN: ${KNOWLEDGE_LEAD_TOKEN:-}
+      KNOWLEDGE_ADMIN_TOKEN: ${KNOWLEDGE_ADMIN_TOKEN:-}
+    volumes:
+      - workspace:/store
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+volumes:
+  workspace:
