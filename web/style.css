@@ -1,8 +1,8 @@
-:root{font:15px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#253243;--blue:#265da2;--edge:#d6dce3;--muted:#596675}
+:root{font:15px/1.45 system-ui,sans-serif;background:#f6efe8;color:#30293a;--blue:#793e66;--edge:#dbcddb;--muted:#665569}
 *{box-sizing:border-box}body{margin:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;padding:11px max(16px,calc((100vw - 1080px)/2));background:#fbfcfd;border-bottom:1px solid var(--edge)}
+header{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;padding:11px max(16px,calc((100vw - 1080px)/2));background:#fff9f0;border-bottom:1px solid var(--edge)}
 header strong{font-size:1rem}header span{font-size:.8rem;margin-left:.85rem;color:var(--muted)}
-nav{display:flex;flex-wrap:wrap;gap:1rem}nav a{text-decoration:none;color:#384b66;font-size:.9rem}a{color:var(--blue)}nav a:hover{text-decoration:underline}
+nav{display:flex;flex-wrap:wrap;gap:1rem}nav a{text-decoration:none;color:#6b4666;font-size:.9rem}a{color:var(--blue)}nav a:hover{text-decoration:underline}
 main{max-width:1080px;margin:auto;width:calc(100% - 32px);padding:1rem 0}
 .workspace-title{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;padding-bottom:.5rem;border-bottom:1px solid var(--edge)}
 .workspace-title span{color:var(--muted);font-size:.82rem}
@@ -13,14 +13,16 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1
 #session{grid-template-columns:minmax(140px,240px) minmax(85px,165px);justify-content:start}
 #session:has(#token:not([hidden])){grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 #chat{grid-template-columns:minmax(190px,1.5fr) minmax(150px,1fr) max-content}
-label{display:grid;gap:.18rem;color:#3d4a59;font-size:.88rem}input,button,textarea,select{font:inherit;border-radius:4px;border:1px solid #acb8c7;padding:.4rem .55rem;max-width:100%;white-space:normal}
+label{display:grid;gap:.18rem;color:#514152;font-size:.88rem}input,button,textarea,select{font:inherit;border-radius:4px;border:1px solid #b49aaf;padding:.4rem .55rem;max-width:100%;white-space:normal}
 input,textarea,select{background:white;width:100%}
-button{background:#f6f8fb;color:#244b78;cursor:pointer;font-weight:600;border-color:#a8b9cc;min-height:34px}
-button:hover{background:#eaf1f8}#chat button,#session button{background:#245a9d;color:#fff;border-color:#245a9d}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #945009;outline-offset:2px}
-.check{display:flex;align-items:center}.check input{width:auto}#status{background:#e8eef5;padding:.42rem .6rem;margin:.6rem 0;border-left:2px solid #7d9bbc;font-size:.86rem}
+button{background:#f8edf5;color:#71375f;cursor:pointer;font-weight:600;border-color:#c8a8bf;min-height:34px}
+button:hover{background:#f1dfe9}#chat button,#session button{background:#783862;color:#fff;border-color:#783862}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #9b521f;outline-offset:2px}
+.check{display:flex;align-items:center}.check input{width:auto}#status{background:#ece4ed;padding:.42rem .6rem;margin:.6rem 0;border-left:2px solid #9b6f94;font-size:.86rem}
 .result{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.3rem .5rem}.result p,.result small,.result strong{flex:0 0 100%;margin:.25rem 0}.result small{color:var(--muted);margin-bottom:.35rem}
-#citation:not(:empty){background:#f0f4f8;border-left:2px solid #a8b9cc;padding:.05rem .65rem;margin-top:.7rem}
-.list{max-height:350px;overflow:auto}.list article{padding:.36rem 0;border-top:1px solid #e2e6eb;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+#citation:not(:empty){background:#f4ebed;border-left:2px solid #c8a8bf;padding:.05rem .65rem;margin-top:.7rem}
+.list{max-height:350px;overflow:auto}.list article{padding:.36rem 0;border-top:1px solid #e9dce3;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
 #tickets{display:flex;flex-wrap:wrap;gap:.28rem;margin:.5rem 0}#citation,#quality,#scores{overflow-wrap:anywhere}pre{white-space:pre-wrap}button+button{margin-left:.35rem}[hidden]{display:none!important}
 @media(max-width:610px){#chat{grid-template-columns:1fr}nav{gap:.65rem}main{width:calc(100% - 20px)}section{padding:.75rem}.wordmark span{margin-left:.55rem}}
+
+.wordmark strong{color:#5f2f50}.workspace-title span{color:#7a4b61}#chat button:hover,#session button:hover{background:#592544}
