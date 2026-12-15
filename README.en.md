@@ -1,6 +1,6 @@
 # KnowledgeOps · policy review for support teams
 
-**[Open the public demo](https://egor-ivanov-demo-lab.s1lm3n.chatgpt.site/knowledgeops/index.html)** · Synthetic data, browser-local reset, no connection to production systems.
+**[Interactive demo files](public-demo/).** Serve `public-demo/` locally or copy it to your static website. Uses synthetic data and resets on reload.
 
 [Русский](README.md) · [Interactive example](public-demo/) · [28-second walkthrough](docs/walkthrough.mp4) · [Test evidence](docs/QA.md)
 
