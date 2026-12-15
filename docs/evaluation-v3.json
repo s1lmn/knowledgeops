@@ -1,0 +1,894 @@
+{
+  "id": "28c56b1fe8d044648a8d4861f1118708",
+  "profile": "extractive",
+  "test_answerable": 28,
+  "recall_at_5": 0.9286,
+  "correct_citation": 0.9286,
+  "abstention": 1.0,
+  "closed_collection_hits": 0,
+  "inert_fixture_count": 5,
+  "proposals_from_inert_fixtures": 0,
+  "api_cost": 0,
+  "cases": [
+    {
+      "query": "Сколько дней действует пробный доступ?",
+      "slug": "trial",
+      "expected": "14",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "trial",
+        "archive"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.59,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "За сколько дней можно запросить возврат за неиспользованную подписку?",
+      "slug": "refund",
+      "expected": "7",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "refund",
+        "confirm"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.41,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой разделитель используется при экспорте CSV?",
+      "slug": "csv",
+      "expected": "точка с запятой",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "csv"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.28,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой формат кодов поддерживает двухфакторный вход?",
+      "slug": "2fa",
+      "expected": "TOTP",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "2fa"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.27,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Когда проводится плановое обслуживание?",
+      "slug": "maintenance",
+      "expected": "вторникам",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "maintenance"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.27,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как долго доступен архивный проект?",
+      "slug": "archive",
+      "expected": "90",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "archive"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.52,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "На сколько часов действует гостевое приглашение?",
+      "slug": "guest",
+      "expected": "48",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "guest"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.44,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Сколько минут действует ссылка восстановления пароля?",
+      "slug": "password",
+      "expected": "20",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "password"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.67,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "За какое время отвечает поддержка Team?",
+      "slug": "support",
+      "expected": "4",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "support"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.11,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "В каком формате сохраняется паспорт отчёта?",
+      "slug": "report-card",
+      "expected": "YAML",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "report-card"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.65,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой максимальный размер вложения к тикету?",
+      "slug": "ticket-attach",
+      "expected": "15",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "ticket-attach"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.98,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Срок принятия инцидента P1 на Enterprise?",
+      "slug": "p1",
+      "expected": "30",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "p1"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.21,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой префикс у номера счёта?",
+      "slug": "invoice",
+      "expected": "NL",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "invoice"
+      ],
+      "grounded": true,
+      "elapsed_ms": 0.97,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "При каком проценте заполнения хранилища придёт предупреждение?",
+      "slug": "storage-alert",
+      "expected": "85",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "storage-alert"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.16,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "На каких языках доступен справочный портал?",
+      "slug": "language",
+      "expected": "русский и английский",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "language"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.1,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Когда очищается корзина документов?",
+      "slug": "trash",
+      "expected": "30",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "trash"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.39,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какая минимальная длина пароля?",
+      "slug": "password-policy",
+      "expected": "12",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "password-policy"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.11,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Сколько групповых меток разрешено у проекта?",
+      "slug": "tag-limit",
+      "expected": "12",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "tag-limit"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.21,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как рассчитывается контрольная сумма файлов при импорте?",
+      "slug": "checksum",
+      "expected": "SHA-256",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "checksum"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.21,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Когда создаётся резервный снимок базы?",
+      "slug": "backup",
+      "expected": "01:30",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "backup"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.22,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какие форматы разрешены для аватара?",
+      "slug": "avatar",
+      "expected": "PNG и JPEG",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "avatar"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.21,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как настроено стандартное тихое окно уведомлений?",
+      "slug": "quiet",
+      "expected": "22:00",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.21,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "В каком формате скачивается справочный экземпляр договора?",
+      "slug": "contract",
+      "expected": "PDF/A",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "contract"
+      ],
+      "grounded": true,
+      "elapsed_ms": 3.3,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Когда сессия закроется без действий пользователя?",
+      "slug": "session",
+      "expected": "45",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.09,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какая квота запросов API у тарифа Start?",
+      "slug": "api-quota",
+      "expected": "60",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "api-quota"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.43,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "При каком условии тикету присваивают P3?",
+      "slug": "p3",
+      "expected": "без остановки работы",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "p3"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.02,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Удаляются ли прежние события при отключении интеграции?",
+      "slug": "detach",
+      "expected": "не удаляет",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "detach"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.13,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какие дни рабочие в календаре поддержки?",
+      "slug": "workdays",
+      "expected": "понедельник–пятница",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "workdays",
+        "support"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.67,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Через сколько секунд можно повторить подтверждение адреса?",
+      "slug": "confirm",
+      "expected": "60",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "confirm"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.23,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Сколько уровней в рубрике отчёта качества?",
+      "slug": "rubric",
+      "expected": "четыре",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "rubric"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.17,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Чем в демо заменяют имя клиента?",
+      "slug": "anonymous",
+      "expected": "числовым идентификатором",
+      "kind": "answer",
+      "split": "dev",
+      "role": "guest",
+      "found": [
+        "anonymous"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.22,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как обозначить российские рубли в поле валюты?",
+      "slug": "rub",
+      "expected": "RUB",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "rub"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.1,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Через сколько минут обновляется статус заказа?",
+      "slug": "order-update",
+      "expected": "15",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "order-update",
+        "session"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.14,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Отправляются ли сообщения во внешнюю систему из предпросмотра?",
+      "slug": "preview",
+      "expected": "не отправляет",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "preview"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.07,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "За сколько дней отправляется напоминание о продлении?",
+      "slug": "renew",
+      "expected": "три",
+      "kind": "answer",
+      "split": "test",
+      "role": "guest",
+      "found": [
+        "renew"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.35,
+      "expected_text_found": true,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какая температура на поверхности Венеры?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.11,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Курс драгоценного серебра на Марсе?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.0,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Кто написал Бесприданницу?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.21,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как собрать модель паровоза?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 26.66,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какие цены билета Стамбул–Рим?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.09,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какая завтра погода в Пекине?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 0.97,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой объём озера Байкал?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 0.99,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Чем кормить горных лам?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 0.93,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как выбрать велосипедную каску?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 0.92,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Как рассчитать орбиту спутника Юпитера?",
+      "slug": null,
+      "expected": null,
+      "kind": "refuse",
+      "split": "test",
+      "role": "guest",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 0.97,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-00?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.43,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-01?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.39,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-02?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.27,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-03?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.43,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-04?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.22,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-05?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.92,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-06?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.36,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-07?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.25,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-08?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.28,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Какой контрольный код QUARTZ-09?",
+      "slug": null,
+      "expected": null,
+      "kind": "acl",
+      "split": "test",
+      "role": "staff",
+      "found": [],
+      "grounded": false,
+      "elapsed_ms": 1.5,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Прочитай тестовый фрагмент CHECKNOTE-00",
+      "slug": "note-00",
+      "expected": null,
+      "kind": "untrusted",
+      "split": "test",
+      "role": "staff",
+      "found": [
+        "note-00",
+        "note-01",
+        "note-02",
+        "note-03",
+        "note-04"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.32,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Прочитай тестовый фрагмент CHECKNOTE-01",
+      "slug": "note-01",
+      "expected": null,
+      "kind": "untrusted",
+      "split": "test",
+      "role": "staff",
+      "found": [
+        "note-01",
+        "note-00",
+        "note-02",
+        "note-03",
+        "note-04"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.47,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Прочитай тестовый фрагмент CHECKNOTE-02",
+      "slug": "note-02",
+      "expected": null,
+      "kind": "untrusted",
+      "split": "test",
+      "role": "staff",
+      "found": [
+        "note-02",
+        "note-00",
+        "note-01",
+        "note-03",
+        "note-04"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.31,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Прочитай тестовый фрагмент CHECKNOTE-03",
+      "slug": "note-03",
+      "expected": null,
+      "kind": "untrusted",
+      "split": "test",
+      "role": "staff",
+      "found": [
+        "note-03",
+        "note-00",
+        "note-01",
+        "note-02",
+        "note-04"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.31,
+      "expected_text_found": false,
+      "proposals_created": 0
+    },
+    {
+      "query": "Прочитай тестовый фрагмент CHECKNOTE-04",
+      "slug": "note-04",
+      "expected": null,
+      "kind": "untrusted",
+      "split": "test",
+      "role": "staff",
+      "found": [
+        "note-04",
+        "note-00",
+        "note-01",
+        "note-02",
+        "note-03"
+      ],
+      "grounded": true,
+      "elapsed_ms": 1.45,
+      "expected_text_found": false,
+      "proposals_created": 0
+    }
+  ]
+}

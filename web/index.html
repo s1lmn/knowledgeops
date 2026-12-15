@@ -1,10 +1,162 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KnowledgeOps | Northline Cloud</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head><body>
-<header><div class="wordmark"><strong>Northline Cloud</strong><span>KnowledgeOps</span></div><nav><a href="#ask">Поиск</a><a href="#library">База</a><a href="#support">Поддержка</a><a href="#evaluations">Приёмка</a></nav></header>
-<main><div class="workspace-title"><h1>База знаний</h1><span>Учебная область</span></div>
-<form id="session" action="/session" method="post"><label>Роль в лаборатории<select id="role" name="role"><option value="guest">Гость</option><option value="staff">Сотрудник</option><option value="operator">Оператор</option><option value="lead">Руководитель</option><option value="admin">Администратор</option></select></label><label id="token">Токен роли<input name="token" type="password" autocomplete="off"></label><button>Сменить роль</button></form>
-<p id="status" role="status" aria-live="polite">Загрузка базы…</p>
-<section id="ask"><h2>Поиск по документам</h2><form id="chat"><label>Вопрос<input id="question" name="question" maxlength="300" required value="Сколько дней действует пробный доступ?"></label><label class="check"><input name="ai_draft" type="checkbox">Дополнительный локальный AI-черновик (для оператора)</label><button>Найти ответ</button></form><div id="response" class="result"></div><div id="citation"></div></section>
-<section id="library"><h2>Документы</h2><form id="upload" hidden><label>Файл<input name="file" type="file" accept=".pdf,.docx,.txt,.md" required></label><label>Идентификатор<input name="slug" required pattern="[A-Za-z0-9_-]{2,72}"></label><label>Название<input name="title" required></label><label>Доступ<select name="access"><option value="staff">Сотрудники</option><option value="public">Публичный</option><option value="lead">Руководство</option></select></label><button>Индексировать версию</button></form><div id="documents" class="list"></div></section>
-<section id="support"><h2>Тикеты поддержки</h2><p>Отправки клиентам нет. После согласования меняется только тестовый тикет.</p><button id="loadTickets">Загрузить тикеты</button><form id="importTickets" hidden><label>Импорт тикетов CSV (subject,body)<input type="file" name="file" accept=".csv" required></label><button>Импортировать</button></form><div id="tickets"></div><div id="ticket"></div><form id="qa"><label>ID тикета<input type="number" name="id" min="1" value="2" required></label><label>Фрагмент для рубрики качества<textarea name="sample" required maxlength="1000"></textarea></label><button>Оценить по рубрике</button></form><div id="quality"></div></section>
-<section id="evaluations"><h2>Оценка и журнал</h2><button id="eval">Запустить оценку</button><button id="audit">Журнал значимых действий</button><div id="scores"></div></section>
-</main></body></html>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KnowledgeOps | Northline Cloud</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wordmark">
+        <svg aria-hidden="true" viewBox="0 0 36 36">
+          <path fill="#ed956e" d="M1 3q10 0 16 6v24Q11 27 1 27z" />
+          <path fill="#fff5e0" d="M35 3Q25 3 19 9v24q6-6 16-6z" /></svg
+        ><strong>KnowledgeOps</strong><span>Northline Cloud</span>
+      </div>
+      <nav aria-label="Разделы">
+        <a href="#ask">Поиск</a><a href="#library">База</a
+        ><a href="#support">Поддержка</a><a href="#evaluations">Приёмка</a>
+      </nav>
+    </header>
+    <main>
+      <div class="workspace-title">
+        <div>
+          <span>Учебная область</span>
+          <h1>База знаний</h1>
+        </div>
+        <form id="session" action="/session" method="post">
+          <label
+            >Роль в лаборатории<select id="role" name="role">
+              <option value="guest">Гость</option>
+              <option value="staff">Сотрудник</option>
+              <option value="operator">Оператор</option>
+              <option value="lead">Руководитель</option>
+              <option value="admin">Администратор</option>
+            </select></label
+          ><label id="token"
+            >Токен роли<input
+              name="token"
+              type="password"
+              autocomplete="off" /></label
+          ><button>Сменить роль</button>
+        </form>
+      </div>
+      <p id="status" role="status" aria-live="polite">Загрузка базы…</p>
+      <section id="ask">
+        <h2>Проверить ответ по источнику</h2>
+        <p class="hint">
+          В поиск попадают только доступные вам версии. Результат нужно сверить
+          вручную.
+        </p>
+        <form id="chat">
+          <label
+            >Вопрос<input
+              id="question"
+              name="question"
+              maxlength="300"
+              required
+              value="Сколько дней действует пробный доступ?" /></label
+          ><label class="check"
+            ><input name="ai_draft" type="checkbox" />Дополнительный локальный
+            AI-черновик (для оператора)</label
+          ><button>Найти ответ</button>
+        </form>
+        <div class="answers">
+          <div id="response" class="result" aria-live="polite"></div>
+          <div id="citation" aria-live="polite"></div>
+        </div>
+        <div id="tips"></div>
+      </section>
+      <section id="library" hidden>
+        <h2>Документы</h2>
+        <form id="upload" hidden>
+          <label
+            >Файл<input
+              name="file"
+              type="file"
+              accept=".pdf,.docx,.txt,.md"
+              required /></label
+          ><label
+            >Идентификатор<input
+              name="slug"
+              required
+              pattern="[A-Za-z0-9_-]{2,72}" /></label
+          ><label>Название<input name="title" required /></label
+          ><label
+            >Доступ<select name="access">
+              <option value="staff">Сотрудники</option>
+              <option value="public">Публичный</option>
+              <option value="lead">Руководство</option>
+            </select></label
+          ><button>Индексировать версию</button>
+        </form>
+        <label class="filter"
+          >Найти по названию или идентификатору<input
+            id="filter"
+            type="search"
+            maxlength="120"
+            placeholder="Например, возврат"
+        /></label>
+        <p id="count" aria-live="polite"></p>
+        <div id="documents" class="list"></div>
+        <div id="versions" aria-live="polite"></div>
+      </section>
+      <section id="support" hidden>
+        <h2>Очередь обращений</h2>
+        <p>
+          Отправки клиентам нет. После согласования меняется только тестовый
+          тикет.
+        </p>
+        <div class="load">
+          <button id="loadTickets">Загрузить тикеты</button>
+          <form id="importTickets" hidden>
+            <label
+              >Импорт тикетов CSV (subject,body)<input
+                type="file"
+                name="file"
+                accept=".csv"
+                required /></label
+            ><button>Импортировать</button>
+          </form>
+        </div>
+        <div class="inbox">
+          <div id="tickets"></div>
+          <div id="ticket" aria-live="polite"></div>
+        </div>
+        <form id="qa">
+          <label
+            >ID тикета<input
+              type="number"
+              name="id"
+              min="1"
+              value="2"
+              required /></label
+          ><label
+            >Ответ и номер цитаты в скобках, например [3]<textarea
+              name="sample"
+              required
+              maxlength="1000"
+            ></textarea></label
+          ><button>Оценить по рубрике</button>
+        </form>
+        <div id="quality" aria-live="polite"></div>
+      </section>
+      <section id="evaluations" hidden>
+        <h2>Оценка и журнал</h2>
+        <p class="hint">
+          60 синтетических вопросов. Эталон относится к исходному комплекту, а
+          не к изменённым правилам.
+        </p>
+        <button id="eval">Запустить оценку</button
+        ><button id="audit">Журнал значимых действий</button>
+        <div id="scores"></div>
+      </section>
+      <footer>
+        Синтетические данные · Не загружайте файлы клиентов. Меняйте роль до
+        начала работы с черновиком.
+      </footer>
+    </main>
+  </body>
+</html>

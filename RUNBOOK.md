@@ -20,4 +20,12 @@ for i in $(seq 1 50); do curl -fs http://127.0.0.1:8189/ >/dev/null && break; sl
 kill -0 "$pid" && SCREENSHOTS="$(mktemp -d)" node scripts/browser-smoke.mjs
 ```
 
-Вторая проверка без браузера, на собственной временной базе: `python -m scripts.evidence_probe`. Эталон — [near-misses.json](docs/near-misses.json). Не используйте основной экземпляр с рабочими документами как тестовый.
+Проверка изолированного примера без сервера: `node scripts/showcase.mjs`. Проверки извлечения фрагментов без браузера на собственных временных базах:
+
+```sh
+python -m scripts.evidence_probe
+python -m scripts.check_questions
+python -m scripts.check_questions --second
+```
+
+Сравните со [сводкой](docs/QA.md). Это повторы на уже известных примерах. Для оценки на новом материале сначала зафиксируйте отдельные вопросы с ожидаемыми источниками и фактами либо явным требованием отказа.

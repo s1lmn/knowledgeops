@@ -1,4 +1,4 @@
-import csv, hmac, io, json, os, re, secrets, time, uuid, zipfile
+import csv, hashlib, hmac, io, json, os, re, secrets, time, uuid, zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form, Query
@@ -113,13 +113,7 @@ async def import_document(req:Request, file:UploadFile=File(...), slug:str=Form(
 
 @app.post('/documents/{slug}/reindex')
 def reindex(slug:str,req:Request):
-    role=who(req)
-    if role not in ('lead','admin'):raise PermissionError
-    with core.db() as c:
-        a=c.execute('SELECT * FROM docs WHERE slug=? AND access<=? AND deleted=0',(slug,core.ROLES[role])).fetchone()
-        if not a:raise KeyError(slug)
-        text=c.execute('SELECT locator,body FROM chunks WHERE slug=? AND version=? ORDER BY id',(slug,a['active_version'])).fetchall()
-    return core.upsert(slug,a['title'],[(x['locator'],x['body']) for x in text],['public','staff','lead'][a['access']],role,'reindex snapshot')
+    return core.reindex(slug, who(req))
 
 @app.delete('/documents/{slug}')
 def remove(slug:str,req:Request):
@@ -149,22 +143,42 @@ async def import_tickets(req:Request,file:UploadFile=File(...)):
     raw=await file.read(65537)
     await file.close()
     if not raw or len(raw)>65536:raise ValueError('CSV limit 64 KiB')
-    d=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
-    if set(d.fieldnames or [])!={'subject','body'}:raise ValueError('CSV columns: subject,body')
-    rows=[]
-    for x in d:
-        subject=(x.get('subject') or '').strip();body=(x.get('body') or '').strip()
-        if not 1<=len(subject)<=110 or not 1<=len(body)<=900 or len(rows)>=150:raise ValueError('Invalid title or body, maximum 150 tickets')
-        q=core.classify(subject,body)
-        rows.append((subject,body,q['priority'],'open',1))
-    if not rows:raise ValueError("CSV does not contain any tickets")
+    digest = hashlib.sha256(raw).hexdigest()
+    rows = []
+    try:
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+        if sorted(reader.fieldnames or []) != ["body", "subject"]:
+            raise ValueError("CSV columns: subject,body")
+        for number, item in enumerate(reader, 2):
+            subject = (item.get("subject") or "").strip()
+            body = (item.get("body") or "").strip()
+            if None in item or not 1 <= len(subject) <= 110 or not 1 <= len(body) <= 900:
+                raise ValueError(f"Недопустимая запись CSV №{number}: проверьте колонки и длину текста")
+            if len(rows) >= 150:
+                raise ValueError("Не более 150 обращений в одном файле")
+            classification = core.classify(subject, body)
+            rows.append((subject, body, classification["priority"], "open", 1))
+    except (csv.Error, UnicodeError) as error:
+        raise ValueError("Нужен корректный CSV в UTF-8 с колонками subject,body") from error
+    if not rows:
+        raise ValueError("CSV does not contain any tickets")
     with core.db() as c:
-        c.execute('BEGIN IMMEDIATE')
-        offset=c.execute('SELECT COUNT(*) FROM tickets').fetchone()[0]
-        c.executemany('INSERT INTO tickets(subject,body,priority,status,version) VALUES (?,?,?,?,?)',rows)
-        first=c.execute('SELECT id FROM tickets ORDER BY id LIMIT 1 OFFSET ?', (offset,)).fetchone()[0]
-        core.audit(c,role,'import_tickets',len(rows))
-    return {'imported':len(rows),"first_id":first,"offset":offset}
+        c.execute("BEGIN IMMEDIATE")
+        previous = c.execute(
+            "SELECT first_id,row_count FROM ticket_batches WHERE digest=?", (digest,)
+        ).fetchone()
+        if previous:
+            first = previous["first_id"]
+            offset = c.execute("SELECT COUNT(*) FROM tickets WHERE id < ?", (first,)).fetchone()[0]
+            return {"imported":0,"first_id":first,"offset":offset,"duplicate":True,
+                    "batch_size":previous["row_count"]}
+        offset = c.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+        c.executemany("INSERT INTO tickets(subject,body,priority,status,version) VALUES (?,?,?,?,?)", rows)
+        first = c.execute("SELECT id FROM tickets ORDER BY id LIMIT 1 OFFSET ?", (offset,)).fetchone()[0]
+        c.execute("INSERT INTO ticket_batches VALUES (?,?,?)", (digest, first, len(rows)))
+        core.audit(c, role, "import_tickets", len(rows))
+    return {"imported":len(rows),"first_id":first,"offset":offset,"duplicate":False,
+            "batch_size":len(rows)}
 
 @app.get('/tickets/{id}')
 def ticket(id:int,req:Request):return core.ticket(id,who(req))
@@ -187,19 +201,24 @@ class Review(BaseModel):
 
 @app.post('/quality')
 def quality(data:Review,req:Request):
-    t=core.ticket(data.id,who(req));a=core.answer(t['body'],who(req))
+    t=core.ticket(data.id,who(req));a=core.ticket_answer(t['body'])
     s=data.sample[:1000]
     known=set(core.tokens(a['answer'])); scoring=set(core.tokens(s))
     overlaps=sorted(known&scoring)
-    markers={int(x) for x in re.findall(r'\[(\d+)\]',s)}
-    available={x['id'] for x in a['citations']}
-    matched=sorted(markers&available)
-    required_words={'billing':['срок','день','через','запрос'], 'access':['вход','код','ссылка','минут'], 'guide':[]}
+    markers = {int(x) for x in re.findall(r"\[([0-9]{1,14})\]", s)}
+    primary = a["citations"][:1]
+    available = {x["id"] for x in primary}
+    matched = sorted(markers & available)
+    sample_text = re.sub(r"\[[0-9]{1,14}\]", "", s)
+    needs_attention = not primary or core.qualifier_conflict(sample_text, primary[0])
+    required_words={'billing':['срок','день','дн','через','запрос'], 'access':['вход','код','ссылка','минут'], 'guide':[]}
     kind=core.classify(t['subject'],t['body'])['category']
     step=not required_words[kind] or any(x in s.casefold() for x in required_words[kind])
+    supported = len(overlaps)>=3 and matched and step and not needs_attention and not markers-available
     return {'has_sources':bool(available), 'source_marker':bool(matched),'matched_sources':matched,'required_step_present':step,
+            'check_conditions':needs_attention,'unknown_markers':sorted(markers-available),
             'overlapping_terms':overlaps,'evidence':s[:200],'human_review_required':True,
-            'category':'supported excerpt' if len(overlaps)>=3 and matched and step else 'check explanation, workflow step and citation'}
+            'category':'supported excerpt' if supported else 'check explanation, workflow step and citation'}
 
 @app.post('/evaluations/run')
 def evaluate(req:Request):

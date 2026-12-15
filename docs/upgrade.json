@@ -1,0 +1,6 @@
+[
+  "v2 database opened, one pre-upgrade proposal applied once",
+  "three consecutive reindexes preserved overlapping chunks, versions and citation ids",
+  "eight concurrent deliveries of a two-row UTF-8 BOM CSV with embedded newline created 2 rows and 7 duplicate receipts",
+  "restart preserved v2 approvals, readable source and byte-identical import deduplication"
+]

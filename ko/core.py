@@ -20,6 +20,9 @@ def init():
         CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY,slug TEXT,version INTEGER,locator TEXT,body TEXT,vec TEXT);
         CREATE VIRTUAL TABLE IF NOT EXISTS keywords USING fts5(body,title,tokenize='unicode61');
         CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY,subject TEXT,body TEXT,priority TEXT,status TEXT,version INTEGER,feedback TEXT);
+        CREATE TABLE IF NOT EXISTS ticket_batches(
+            digest TEXT PRIMARY KEY, first_id INTEGER REFERENCES tickets(id), row_count INTEGER
+        );
         CREATE TABLE IF NOT EXISTS proposals(id TEXT PRIMARY KEY,ticket INTEGER,version INTEGER,feedback TEXT,status TEXT);
         CREATE TABLE IF NOT EXISTS proposal_sources(
             proposal TEXT PRIMARY KEY REFERENCES proposals(id),
@@ -70,6 +73,38 @@ def upsert(slug,title,sections,access,role='admin',origin='manual'):
         audit(c,role,'index',slug)
     return {'id':slug,'version':v,'hash':digest,'status':'indexed'}
 
+def reindex(slug, role):
+    """Refresh search structures without turning overlapping chunks into source text."""
+    if role not in ("lead", "admin"):
+        raise PermissionError
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = c.execute("""
+            SELECT d.active_version,d.title,v.hash FROM docs d
+            JOIN versions v ON v.slug=d.slug AND v.version=d.active_version
+            WHERE d.slug=? AND NOT d.deleted AND d.access<=?
+        """, (slug, ROLES[role])).fetchone()
+        if not row:
+            raise KeyError(slug)
+        version = row["active_version"]
+        chunks = c.execute(
+            "SELECT id,body FROM chunks WHERE slug=? AND version=? ORDER BY id",
+            (slug, version),
+        ).fetchall()
+        for chunk in chunks:
+            key, text = chunk["id"], chunk["body"]
+            vec = json.dumps(vector(row["title"] + " " + text))
+            c.execute("UPDATE chunks SET vec=? WHERE id=?", (vec, key))
+            c.execute("DELETE FROM keywords WHERE rowid=?", (key,))
+            c.execute(
+                "INSERT INTO keywords(rowid,body,title) VALUES (?,?,?)",
+                (key, " ".join(tokens(text)), " ".join(tokens(row["title"]))),
+            )
+        audit(c, role, "reindex", slug)
+    return {"id":slug, "version":version, "hash":row["hash"], "status":"indexed",
+            "chunks":len(chunks)}
+
+
 def delete(slug,role):
     if role not in ('lead','admin'):raise PermissionError
     with db() as c:
@@ -94,8 +129,13 @@ def retrieve(question,role,limit=5):
         semantic=c.execute("""SELECT ch.id,ch.slug,ch.version,ch.body,ch.locator,ch.vec,d.title,0 as matched
           FROM chunks ch JOIN docs d ON d.slug=ch.slug WHERE d.access<=? AND NOT d.deleted AND d.active_version=ch.version LIMIT 1000""",(rank,)).fetchall()
     lookup={r['id']:r for r in semantic};lookup.update({r['id']:r for r in records})
+    # Repeated footers shared by several visible documents are poor evidence
+    # when only the title matches. This count never includes inaccessible text.
+    frequency = Counter(row["body"] for row in lookup.values())
     v=vector(question);out=[]
     for r in lookup.values():
+        if frequency[r["body"]] > 1 and not set(tokens(r["body"])).intersection(t):
+            continue
         dist=sum(x*v.get(k,0) for k,x in json.loads(r['vec']).items())
         overlap=len(set(tokens(r['title']+' '+r['body']))&set(t))
         score=2*dist+(.60*overlap/max(1,len(set(t))) if r["matched"] else 0)
@@ -107,31 +147,66 @@ def retrieve(question,role,limit=5):
         if not any(i['slug']==row['slug'] for i in unique):unique.append(row|{'score':round(score,3)})
     return unique[:min(5,limit)]
 
-# Conservative, domain-specific checks on the top excerpt, not a semantic verifier.
-# Each axis describes mutually incompatible conditions in these support policies.
-QUALIFIERS = (
-    (r"\bминимальн|\bне меньше\b|\bне менее\b", r"\bмаксимальн|\bне больше\b|\bне более\b"),
-    (r"\bиспользован", r"\bнеиспользован"),
-    (r"\bнов(?:ый|ого|ом|ое|ую|ая)\b", r"\bстар(?:ый|ого|ом|ое|ую|ая)\b|\bповторн"),
-    (r"\bдокумент", r"\bфотограф|\bснимк|\bизображен", r"\bписьм|\bпочт", r"\bтикет"),
-)
+# Specific constraints matter more than lexical similarity. Do not equate an
+# upper bound with a lower one or apply a rule to the wrong service/channel.
+# These are explicit Russian help-desk policies, not a semantic verifier.
+CONDITIONS = tuple(re.compile(pattern) for pattern in (
+    r"\b(?:миним(?:альн|ум)|нижн\w* (?:предел|границ|порог)|наименьш|сам\w* маленьк|не (?:может быть )?мен[еь])",
+    r"\b(?:максим(?:альн|ум)|верхн\w* (?:предел|границ|порог)|наибольш|сам\w* больш|не (?:может быть )?бол[еь])",
+    r"\b(?:использован|уже (?:ис)?пользова(?:л|н)|после использования|частично использ)",
+    r"\b(?:неиспользован|без использования)",
+    r"\b(?:стар(?:ый|ого|ом|ое|ую|ая)|повторн\w*|существующ\w*)\b",
+    r"\bпродл(?:ен|ева|ить)",
+    r"\b(?:фотограф|изображен)",
+    r"\b(?:письм|почт)",
+    r"\bчат(?:а|е|у|ом|ы|ах)?\b",
+    r"\b(?:тикет|обращени)",
+    r"\b(?:логин|имя пользователя)",
+    r"\bпарол",
+    r"\bтелефон",
+    r"\bкалендарн\w* (?:дн|ден)",
+    r"\bрабоч\w* (?:дн|ден|час)",
+    r"\bвыходн\w* (?:дн|ден)",
+    # Do not silently convert a service interval, price or data-size unit.
+    r"\b(?:секунд\w*|сек)\b",
+    r"\b(?:минут\w*|мин)\b",
+    r"\b(?:час|часа|часов|часах|часы|часу)\b",
+    r"\b(?:день|дн(?:ей|я|ях|и|ем|ю)|сутки|суток|суточн\w*)\b(?! недели)",
+    r"(?<!день )\b(?:недел\w*|еженедел\w*)\b",
+    r"\b(?:месяц\w*|ежемесячн\w*)\b",
+    r"\b(?:год|года|ежегодн\w*|годов\w* подпис\w*)\b",
+    r"\b(?:мб|мегабайт\w*)\b",
+    r"\b(?:гб|гигабайт\w*)\b",
+    r"\b(?:тб|терабайт\w*)\b",
+    r"\b(?:рубл\w*|руб|rub)\b|₽",
+    r"\b(?:стоимост|цен[ауеоы]|сколько стоит|расценк|прайс|доплат|доплач|платить)",
+    r"\b(?:поступл|зачисл|придут деньг|приход деньг|получу деньг|вернут деньг)",
+    r"\b(?:язык|русск|английск|китайск|испанск|немецк|французск)",
+    r"\b(?:размер|вес файл|весит|[кмгт]б\b|[кмгт]егабайт|мегабайт)",
+    r"\b(?:включ|выключ|активир|деактивир|вкл\.|выкл\.)",
+    r"\b(?:кодировк|кодировани|unicode|utf-?\d+|windows-?\d+)",
+    r"\b(?:разделител|делимитер)",
+    r"\b(?:лимит попыт|попыт(?:ок|к))",
+    r"\b(?:хранения|хранится|хранятся|сохраняются)",
+    r"\b(?:удал(?:и|я|е)|стира(?:ни|ют|ет))",
+    r"\b(?:бесплатн|без оплаты)",
+))
 
 
 def qualifier_conflict(question, hit):
-    """Fail closed on mismatched plan/incident codes and known qualifier axes."""
-    text = (hit["title"] + " " + hit["body"]).casefold()
-    question = question.casefold()
-    if re.search("[а-яё]",question):
-        # Latin product/plan identifiers in the Russian help centre must be explicit.
+    """Only trust qualifiers supported by the same, role-visible excerpt."""
+    text = (hit["title"] + " " + hit["body"]).casefold().replace("ё","е")
+    question = question.casefold().replace("ё","е")
+    if re.search("[а-я]", question):
         identifiers = r"\b[a-z][a-z0-9_-]+\b"
         if set(re.findall(identifiers, question)) - set(re.findall(identifiers, text)):
             return True
-    for axis in QUALIFIERS:
-        asked = {i for i, pattern in enumerate(axis) if re.search(pattern, question)}
-        stated = {i for i, pattern in enumerate(axis) if re.search(pattern, text)}
-        if asked and stated and not asked.issubset(stated):
-            return True
-    return False
+    # A specific quantity requested by the user cannot be inferred merely
+    # because the passage mentions the same object.
+    numbers = r"\b\d+(?:[.,:]\d+)?\b"
+    if set(re.findall(numbers, question)) - set(re.findall(numbers, text)):
+        return True
+    return any(pattern.search(question) and not pattern.search(text) for pattern in CONDITIONS)
 
 
 def answer(question,role,use_model=False):
@@ -171,10 +246,19 @@ def ticket(id,role):
     if not r:raise KeyError(id)
     return dict(r)
 
+def ticket_answer(body):
+    # The upload format allows longer descriptions than the search API. Do
+    # not lose a qualifier by silently truncating the tail of a long ticket.
+    if len(body) > 300:
+        return {"answer":"В обращении больше 300 символов. Оператору нужно выделить вопрос и сверить условия вручную.",
+                "citations":[], "retrieval_status":"refused", "human_review_required":True}
+    return answer(body, "operator")
+
+
 def draft_ticket(id,role,feedback=None):
     t=ticket(id,role)
     # Ticket responses are shared with operators, even if a lead prepares them.
-    a=answer(t["body"], "operator")
+    a=ticket_answer(t["body"])
     primary = a["citations"][0] if a["citations"] else {}
     text=feedback or a['answer']
     if len(text)>820 or not text.strip():raise ValueError('Draft must be 1–820 chars')

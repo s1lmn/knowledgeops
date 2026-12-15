@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!ko/
+!ko/*.py
+!web/
+!web/*.css
+!web/*.html
+!web/*.js

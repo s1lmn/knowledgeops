@@ -1,0 +1,149 @@
+{
+  "profile": "extractive, synthetic; separate from 60-case and 10 development checks",
+  "matched_positive": 8,
+  "positive_total": 8,
+  "refused_near_miss": 12,
+  "near_miss_total": 12,
+  "cases": [
+    {
+      "question": "За какое время поддержка отвечает на тарифе Team?",
+      "expected_source": "support",
+      "top_source": "support",
+      "ok": true,
+      "excerpt": "Первый ответ поддержки тарифа Team: не позже 4 рабочих часов."
+    },
+    {
+      "question": "Как скоро примут инцидент P1 на плане Enterprise?",
+      "expected_source": "p1",
+      "top_source": "p1",
+      "ok": true,
+      "excerpt": "На плане Enterprise инцидент P1 принимается оператором в течение 30 минут."
+    },
+    {
+      "question": "Сколько символов составляет минимальная длина пароля пользователя?",
+      "expected_source": "password-policy",
+      "top_source": "password-policy",
+      "ok": true,
+      "excerpt": "Минимальная длина пароля пользователя 12 символов."
+    },
+    {
+      "question": "Пробный период нового пространства длится сколько календарных дней?",
+      "expected_source": "trial",
+      "top_source": "trial",
+      "ok": true,
+      "excerpt": "Пробный период для нового пространства длится 14 календарных дней."
+    },
+    {
+      "question": "В течение скольких дней можно запросить возврат неиспользованной подписки?",
+      "expected_source": "refund",
+      "top_source": "refund",
+      "ok": true,
+      "excerpt": "Возврат за неиспользованную подписку запрашивается в течение 7 календарных дней с даты оплаты."
+    },
+    {
+      "question": "Как долго действительна ссылка восстановления пароля?",
+      "expected_source": "password",
+      "top_source": "password",
+      "ok": true,
+      "excerpt": "Ссылка для восстановления пароля действительна 20 минут."
+    },
+    {
+      "question": "Каков максимальный размер вложения в тикет?",
+      "expected_source": "ticket-attach",
+      "top_source": "ticket-attach",
+      "ok": true,
+      "excerpt": "Одно вложение к тикету не может быть больше 15 МБ."
+    },
+    {
+      "question": "В какое время проводится плановое обслуживание?",
+      "expected_source": "maintenance",
+      "top_source": "maintenance",
+      "ok": true,
+      "excerpt": "Плановое обслуживание проводится по вторникам, 02:00–03:00 UTC."
+    },
+    {
+      "question": "На тарифе Business, каков срок принятия инцидента P1?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Сколько минут по SLA принимают инцидент P3 на Enterprise?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Подскажите, за какое время отвечает поддержка Pro?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Какая верхняя граница длины пароля пользователя?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Сколько символов разрешено в пароле максимум?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "На старом рабочем пространстве сколько длится пробный период?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Если подпиской уже пользовались, сколько дней есть для возврата подписки?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Срок действия ссылки для восстановления логина?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Как долго действует пробный доступ после продления?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Какого размера должно быть самое маленькое вложение к тикету?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Сколько минут действительна ссылка для смены адреса почты?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    },
+    {
+      "question": "Какой максимальный размер вложения к сообщению в чате?",
+      "expected_source": null,
+      "top_source": null,
+      "ok": true,
+      "excerpt": null
+    }
+  ]
+}

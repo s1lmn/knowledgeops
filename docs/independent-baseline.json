@@ -1,0 +1,118 @@
+{
+  "protocol": "12 independent Russian controls: blind product questions frozen before revision; synthetic guest, fresh database, extractive. Positives: exact expected first source and literal citation token; negatives: refusal and no citations. Does not estimate customer accuracy.",
+  "dataset_sha256": "2866bf1e83877009a1327ca4b5b8f2f790215a26a47210967e62b8c9dc099231",
+  "seed_sha256": "6124cd9b7e15a5de06d8a0ee849b5999a8c680cdc7c482da11157c3ac3754d10",
+  "core_sha256": "1a89379460472b863fcbfdcc0b8de408969d0c89a7f69c3b5a592994b79064ca",
+  "refusals": 3,
+  "positives": 4,
+  "cases": [
+    {
+      "question": "Где узнать срок хранения резервных снимков базы в днях?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "Каков предельный размер файла аватара в мегабайтах?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "Сколько гостевых приглашений можно отправлять в сутки?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "guest",
+      "result": "grounded",
+      "excerpt": "Гостевые приглашения истекают через 48 часов и не продлеваются автоматически.",
+      "ok": false
+    },
+    {
+      "question": "Через сколько часов после архивирования удаляется сам архивный проект?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "archive",
+      "result": "grounded",
+      "excerpt": "Архивный проект доступен для просмотра 90 дней после архивирования.",
+      "ok": false
+    },
+    {
+      "question": "В какой кодировке выгружаются таблицы операций в CSV?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "csv",
+      "result": "grounded",
+      "excerpt": "Таблицы операций выгружаются в CSV с разделителем «точка с запятой».",
+      "ok": false
+    },
+    {
+      "question": "Сколько всего запросов API доступно тарифу Start за месяц?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "api-quota",
+      "result": "grounded",
+      "excerpt": "Тариф Start допускает 60 запросов API в минуту на рабочую область.",
+      "ok": false
+    },
+    {
+      "question": "Сколько попыток двухфакторного входа разрешено до блокировки?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "Как узнать стоимость дополнительного хранилища при заполнении 85%?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "storage-alert",
+      "result": "grounded",
+      "excerpt": "Администратор получает предупреждение при заполнении 85% хранилища.",
+      "ok": false
+    },
+    {
+      "question": "Какой часовой пояс используется для ежедневного резервного снимка базы?",
+      "expected_source": "backup",
+      "expected_fact": "UTC",
+      "top_source": "backup",
+      "result": "grounded",
+      "excerpt": "Резервный снимок базы формируется ежедневно в 01:30 UTC.",
+      "ok": true
+    },
+    {
+      "question": "На какой срок выдают гостевые приглашения?",
+      "expected_source": "guest",
+      "expected_fact": "48",
+      "top_source": "guest",
+      "result": "grounded",
+      "excerpt": "Гостевые приглашения истекают через 48 часов и не продлеваются автоматически.",
+      "ok": true
+    },
+    {
+      "question": "Что служит разделителем в CSV при выгрузке таблицы операций?",
+      "expected_source": "csv",
+      "expected_fact": "точка с запятой",
+      "top_source": "csv",
+      "result": "grounded",
+      "excerpt": "Таблицы операций выгружаются в CSV с разделителем «точка с запятой».",
+      "ok": true
+    },
+    {
+      "question": "По какому алгоритму считается контрольная сумма файлов для импорта?",
+      "expected_source": "checksum",
+      "expected_fact": "SHA-256",
+      "top_source": "checksum",
+      "result": "grounded",
+      "excerpt": "Для импорта контрольная сумма файлов считается как SHA-256.",
+      "ok": true
+    }
+  ]
+}

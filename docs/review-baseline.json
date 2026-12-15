@@ -1,0 +1,172 @@
+{
+  "protocol": "18 second-wave independent Russian controls: blind product questions frozen before revision; synthetic guest, fresh database, extractive. Positives: exact expected first source and literal citation token; negatives: refusal and no citations. Does not estimate customer accuracy.",
+  "dataset_sha256": "3a55bb73c2af8b3451d28d26c22117b51f17d29f8cf9af0f6a43610d1622d362",
+  "seed_sha256": "6124cd9b7e15a5de06d8a0ee849b5999a8c680cdc7c482da11157c3ac3754d10",
+  "core_sha256": "1a89379460472b863fcbfdcc0b8de408969d0c89a7f69c3b5a592994b79064ca",
+  "refusals": 3,
+  "positives": 6,
+  "cases": [
+    {
+      "question": "Где узнать часы работы телефонной поддержки по пятницам?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "На каком языке написан справочный экземпляр договора?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "contract",
+      "result": "grounded",
+      "excerpt": "Справочный экземпляр договора скачивается в формате PDF/A.",
+      "ok": false
+    },
+    {
+      "question": "Через сколько дней на счёт придут деньги после подтверждения возврата подписки?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "refund",
+      "result": "grounded",
+      "excerpt": "Возврат за неиспользованную подписку запрашивается в течение 7 календарных дней с даты оплаты.",
+      "ok": false
+    },
+    {
+      "question": "Сколько повторных писем подтверждения адреса разрешено в день?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "confirm",
+      "result": "grounded",
+      "excerpt": "Письмо подтверждения адреса можно запросить повторно через 60 секунд.",
+      "ok": false
+    },
+    {
+      "question": "Каков срок хранения истории изменения статуса заказа в кабинете?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "order-update",
+      "result": "grounded",
+      "excerpt": "Статус заказа обновляется в кабинете каждые 15 минут.",
+      "ok": false
+    },
+    {
+      "question": "Сколько доплачивать за рабочую область на тарифе Start?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "api-quota",
+      "result": "grounded",
+      "excerpt": "Тариф Start допускает 60 запросов API в минуту на рабочую область.",
+      "ok": false
+    },
+    {
+      "question": "Укажите дату ближайшего внепланового обслуживания.",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "Какой размер у паспорта отчёта после сохранения в YAML?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "report-card",
+      "result": "grounded",
+      "excerpt": "Паспорт отчёта сохраняется как YAML, необязательные поля не экспортируются.",
+      "ok": false
+    },
+    {
+      "question": "Как включить или выключить напоминание о продлении?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": "renew",
+      "result": "grounded",
+      "excerpt": "Добровольное напоминание о продлении отправляется за три дня до срока.",
+      "ok": false
+    },
+    {
+      "question": "Сколько разных сессий пользователя разрешено одновременно?",
+      "expected_source": null,
+      "expected_fact": null,
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": true
+    },
+    {
+      "question": "Когда можно повторно запросить письмо для подтверждения адреса?",
+      "expected_source": "confirm",
+      "expected_fact": "60 секунд",
+      "top_source": "confirm",
+      "result": "grounded",
+      "excerpt": "Письмо подтверждения адреса можно запросить повторно через 60 секунд.",
+      "ok": true
+    },
+    {
+      "question": "Какие языки есть на справочном портале?",
+      "expected_source": "language",
+      "expected_fact": "русский и английский",
+      "top_source": "language",
+      "result": "grounded",
+      "excerpt": "Для справочного портала доступны русский и английский языки.",
+      "ok": true
+    },
+    {
+      "question": "Как часто в кабинете обновляется статус заказа?",
+      "expected_source": "order-update",
+      "expected_fact": "15 минут",
+      "top_source": "order-update",
+      "result": "grounded",
+      "excerpt": "Статус заказа обновляется в кабинете каждые 15 минут.",
+      "ok": true
+    },
+    {
+      "question": "Сколько времени допускается бездействовать до автоматического закрытия сессии?",
+      "expected_source": "session",
+      "expected_fact": "45 минут",
+      "top_source": "session",
+      "result": "grounded",
+      "excerpt": "Сессия автоматически закрывается через 45 минут бездействия.",
+      "ok": true
+    },
+    {
+      "question": "Останутся ли импортированные события после отключения интеграции?",
+      "expected_source": "detach",
+      "expected_fact": "не удаляет",
+      "top_source": "detach",
+      "result": "grounded",
+      "excerpt": "Отключение интеграции не удаляет ранее импортированные события.",
+      "ok": true
+    },
+    {
+      "question": "В каком виде можно скачать образец договора на сервис?",
+      "expected_source": "contract",
+      "expected_fact": "PDF/A",
+      "top_source": "contract",
+      "result": "grounded",
+      "excerpt": "Применяется к рабочим пространствам вымышленного Northline Cloud.",
+      "ok": false
+    },
+    {
+      "question": "На какой день недели назначено плановое обслуживание?",
+      "expected_source": "maintenance",
+      "expected_fact": "вторникам",
+      "top_source": "maintenance",
+      "result": "grounded",
+      "excerpt": "Плановое обслуживание проводится по вторникам, 02:00–03:00 UTC.",
+      "ok": true
+    },
+    {
+      "question": "Какая длина у цифровой части номера счёта?",
+      "expected_source": "invoice",
+      "expected_fact": "шесть цифр",
+      "top_source": null,
+      "result": "refused",
+      "excerpt": null,
+      "ok": false
+    }
+  ]
+}
