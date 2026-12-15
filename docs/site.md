@@ -20,6 +20,10 @@ In a controlled test, two competing approvals resulted in one saved decision. Ei
 **Button:** Try the policy change  
 **Caption:** Two questions, no sign-up or external messaging. An interactive browser example, not a live model.
 
+## Technologies and regression check
+
+FastAPI · SQLite FTS5 · MCP over stdio · browser UI. A DOCX upload with no extractable text returned 422 and left the active revision, its citation and a pending approval usable. Image-only documents are not OCR-indexed. [Regression test](../tests/test_handoff.py).
+
 ## Media
 
 - Cover: [approval stopped](06-stale-source.png). Alt RU: «Черновик остановлен: срок в справке изменился». EN: “Approval blocked because the source changed.”

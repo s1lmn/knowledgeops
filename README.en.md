@@ -2,7 +2,7 @@
 
 **[Interactive demo files](public-demo/).** Serve `public-demo/` locally or copy it to your static website. Uses synthetic data and resets on reload.
 
-[Русский](README.md) · [Interactive example](public-demo/) · [28-second walkthrough](docs/walkthrough.mp4) · [Test evidence](docs/QA.md)
+[Русский](README.md) · [Interactive example](public-demo/) · [28-second walkthrough](docs/walkthrough.mp4) · [Test evidence](docs/QA.md) · [Portfolio case](docs/site.md)
 
 **The refund window changed from seven days to three while an agent was reviewing a ticket.** KnowledgeOps blocks the outdated draft. The agent can inspect the new citation, refresh the draft and decide whether to save it. Nothing is sent to a customer.
 
@@ -14,6 +14,7 @@
 
 - **Conflicting approvals:** two reviewers tried to save different replies against the same ticket version. One committed. A transaction checks both the ticket and the primary source. [Tests](tests/test_knowledge.py)
 - **Replay safety:** eight concurrent deliveries of a two-row CSV created two tickets and seven duplicate receipts, retained after restart. Deduplication is by file bytes, not customer identity. [Upgrade check](docs/upgrade.json)
+- **Empty imports cannot overwrite policy:** uploads with no extractable text are rejected while the active version, citation and pending approval remain intact. [Regression test](tests/test_handoff.py)
 - **Search limitations:** 26 of 28 answerable synthetic questions returned the expected first citation. In a separate blind round an interim build abstained on only 5 of 10 unsupported questions. The repeat after tuning reached 10 of 10 on those same questions, not an estimate of real-world accuracy. An agent must verify the rule. [Results with failures](docs/QA.md)
 
 For a similar service desk the reusable pieces are role-based retrieval, document history, CSV handoff, human approval and local MCP tools. A real helpdesk deployment needs identity integration, a permissions matrix, escalation rules and a fresh evaluation on anonymized tickets. Northline Cloud and all records are fictional.

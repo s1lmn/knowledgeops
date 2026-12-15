@@ -55,6 +55,11 @@ def upsert(slug,title,sections,access,role='admin',origin='manual'):
     if access not in ('public','staff','lead'):raise ValueError('Invalid collection')
     if ROLES[role]<{'public':0,'staff':1,'lead':2}[access]:raise PermissionError
     if not sections or len(title)>120 or not title.strip() or sum(len(text) for _,text in sections)>250000:raise ValueError('Invalid document')
+    # A parser may return a section with an empty body (for example a DOCX
+    # with only images). Never advance the active version without any text
+    # to index; an existing policy and its citations must remain available.
+    if not any(text.strip() for _, text in sections):
+        raise ValueError('В файле нет извлекаемого текста. Загрузите TXT, Markdown или PDF с текстовым слоем.')
     digest=hashlib.sha256(json.dumps(sections,ensure_ascii=False).encode()).hexdigest()
     with db() as c:
         c.execute('BEGIN IMMEDIATE')

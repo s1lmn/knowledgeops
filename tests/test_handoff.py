@@ -1,5 +1,6 @@
 """Regression cases for the support desk; each has its own synthetic SQLite database."""
 import asyncio
+import io
 import json
 import os
 import sys
@@ -48,6 +49,30 @@ class HandoffTests(unittest.TestCase):
         with core.db() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM tickets").fetchone()[0], 102)
             self.assertEqual(c.execute("SELECT COUNT(*) FROM ticket_batches").fetchone()[0], 2)
+
+    def test_empty_docx_cannot_replace_the_active_policy(self):
+        from docx import Document
+
+        draft = self.client.post("/tickets/2/draft", json={}).json()
+        source = draft["citations"][0]
+        self.assertEqual(source["slug"], "refund")
+        self.role("admin")
+        history = self.client.get("/documents/refund/versions").json()
+        file = io.BytesIO()
+        Document().save(file)
+        response = self.client.post(
+            "/documents",
+            data={"slug": "refund", "title": "Replacement", "access": "staff"},
+            files={"file": ("empty.docx", file.getvalue())},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"], "В файле нет извлекаемого текста. Загрузите TXT, Markdown или PDF с текстовым слоем.")
+        self.assertEqual(self.client.get("/documents/refund/versions").json(), history)
+        self.role("operator")
+        self.assertEqual(self.client.get(f"/citations/{source['id']}").json()["body"], source["body"])
+        result = self.client.post(f"/actions/{draft['id']}/approve", json={"approve": True})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["status"], "approved")
 
     def test_long_import_is_handed_to_operator_instead_of_truncated(self):
         content = "subject,body\nСрок," + "Запрос возврата подписки. " * 22 + "Уже использована.\n"
